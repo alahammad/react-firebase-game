@@ -6,16 +6,25 @@ export default function App() {
   const [game, setGame] = useState(null);
 
   useEffect(() => {
-    // ✅ Updated to match your Firestore structure:
-    const docRef = doc(db, "multiplayer_games", "13WV32");
+    const docRef = doc(db, "multiplayer_games", "13WV32"); // EXACT path from your image
 
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
-      if (docSnap.exists()) {
-        setGame(docSnap.data());
-      } else {
-        console.warn("Document not found!");
+    const unsubscribe = onSnapshot(
+      docRef,
+      (docSnap) => {
+        console.log("Connected to Firestore");
+        console.log("Document exists:", docSnap.exists());
+
+        if (docSnap.exists()) {
+          console.log("Game data:", docSnap.data());
+          setGame(docSnap.data());
+        } else {
+          console.warn("Document NOT FOUND: multiplayer_games/13WV32");
+        }
+      },
+      (error) => {
+        console.error("Firestore error:", error.message);
       }
-    });
+    );
 
     return () => unsubscribe();
   }, []);
@@ -29,16 +38,19 @@ export default function App() {
       <p>👤 Host ID: {game.hostId}</p>
       <p>🔢 Round: {game.currentRound} / {game.maxRounds}</p>
       <p>🕒 Status: {game.status}</p>
+      <p>⏱ Timestamp: {game.timestamp}</p>
       <h3>Players</h3>
-      <ul>
-        {game.players &&
-          Object.entries(game.players).map(([id, player]) => (
+      {game.players ? (
+        <ul>
+          {Object.entries(game.players).map(([id, player]) => (
             <li key={id}>
               {id}: {player.name} (Score: {player.score})
             </li>
           ))}
-      </ul>
-      <p>🏆 Winner: {game.winner ?? "TBD"}</p>
+        </ul>
+      ) : (
+        <p>No players yet.</p>
+      )}
     </div>
   );
 }
