@@ -5,15 +5,19 @@ import { doc, onSnapshot } from "firebase/firestore";
 export default function App() {
   const [game, setGame] = useState(null);
 
-  useEffect(() => {
-    const unsub = onSnapshot(doc(db, "games", "13WV32"), (docSnap) => {
-      if (docSnap.exists()) {
-        setGame(docSnap.data());
-      }
-    });
+useEffect(() => {
+  const unsub = onSnapshot(doc(db, "games", "13WV32"), (docSnap) => {
+    console.log("docSnap.exists()", docSnap.exists());
+    console.log("docSnap.data()", docSnap.data());
 
-    return () => unsub();
-  }, []);
+    if (docSnap.exists()) {
+      setGame(docSnap.data());
+    }
+  });
+
+  return () => unsub();
+}, []);
+  
 
   if (!game) return <p>Loading...</p>;
 
