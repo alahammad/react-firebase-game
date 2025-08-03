@@ -5,19 +5,20 @@ import { doc, onSnapshot } from "firebase/firestore";
 export default function App() {
   const [game, setGame] = useState(null);
 
-useEffect(() => {
-  const unsub = onSnapshot(doc(db, "games", "13WV32"), (docSnap) => {
-    console.log("docSnap.exists()", docSnap.exists());
-    console.log("docSnap.data()", docSnap.data());
+  useEffect(() => {
+    // ✅ Updated to match your Firestore structure:
+    const docRef = doc(db, "multiplayer_games", "13WV32");
 
-    if (docSnap.exists()) {
-      setGame(docSnap.data());
-    }
-  });
+    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+      if (docSnap.exists()) {
+        setGame(docSnap.data());
+      } else {
+        console.warn("Document not found!");
+      }
+    });
 
-  return () => unsub();
-}, []);
-  
+    return () => unsubscribe();
+  }, []);
 
   if (!game) return <p>Loading...</p>;
 
@@ -27,12 +28,17 @@ useEffect(() => {
       <p>📁 Category: {game.category}</p>
       <p>👤 Host ID: {game.hostId}</p>
       <p>🔢 Round: {game.currentRound} / {game.maxRounds}</p>
+      <p>🕒 Status: {game.status}</p>
       <h3>Players</h3>
       <ul>
-        {Object.entries(game.players || {}).map(([id, player]) => (
-          <li key={id}>{player.name} - Score: {player.score}</li>
-        ))}
+        {game.players &&
+          Object.entries(game.players).map(([id, player]) => (
+            <li key={id}>
+              {id}: {player.name} (Score: {player.score})
+            </li>
+          ))}
       </ul>
+      <p>🏆 Winner: {game.winner ?? "TBD"}</p>
     </div>
   );
 }
